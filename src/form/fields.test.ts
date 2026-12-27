@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { TAX_RULES } from "../domain/taxRules";
+import { REFERENCE_CASE } from "../domain/testCase";
 import { EXAMPLE_VALUES, readForm, type FormValues } from "./fields";
 import { parseGermanNumber } from "./parseNumber";
 
-const read = (changes: Partial<FormValues> = {}) => readForm({ ...EXAMPLE_VALUES, ...changes });
+const read = (changes: Partial<FormValues> = {}) =>
+  readForm({ ...EXAMPLE_VALUES, ...changes }, TAX_RULES);
 
 describe("parseGermanNumber", () => {
   it.each([
@@ -22,23 +25,20 @@ describe("parseGermanNumber", () => {
 
 describe("readForm", () => {
   it("builds the reference case from the example values", () => {
-    expect(read()).toEqual({
-      input: {
-        grossListPrice: 50_000,
-        totalVehicleCosts: 11_000,
-        totalKilometers: 20_000,
-        privateKilometers: 4_000,
-        marginalTaxRate: 0.35,
-        logbookCosts: 1_100,
-      },
-      effort: { minutesPerWeek: 30, hourlyValue: 40, softwarePerMonth: 5 },
-    });
+    expect(read({ commuteDays: "0" })).toEqual(REFERENCE_CASE);
   });
 
-  it.each([
+  it("uses leasing costs instead of depreciation", () => {
+    const result = read({ financing: "leasing", acquisitionPrice: "" });
+    expect("input" in result && result.input.capitalCosts).toBe(6_000);
+  });
+
+  it.each<[string, Partial<FormValues>, string]>([
     ["empty field", { insurance: "" }, "insurance"],
     ["zero mileage", { totalKilometers: "0" }, "totalKilometers"],
     ["too many private kilometers", { privateKilometers: "20.001" }, "privateKilometers"],
+    ["commute too long", { commuteDistance: "41" }, "commuteDistance"],
+    ["too many days", { commuteDays: "367" }, "commuteDays"],
     ["tax rate above 100 %", { marginalTaxRate: "101" }, "marginalTaxRate"],
   ])("reports only the affected field: %s", (_name, changes, field) => {
     const result = read(changes);

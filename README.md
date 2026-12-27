@@ -6,7 +6,11 @@ Digitales Entscheidungstool zur Dienstwagenbesteuerung. TaxDrive vergleicht die 
 
 ## Aktueller Stand
 
+- Startseite und Rechner
 - Berechnung des geldwerten Vorteils nach beiden Methoden
+- Verbrenner, Elektrofahrzeuge und begünstigte Plug-in-Hybride
+- Fahrten zwischen Wohnung und erster Tätigkeitsstätte
+- Kauf (Abschreibung über acht Jahre) oder Leasing
 - Dokumentationskosten einschließlich Opportunitätskosten der Arbeitszeit
 - Break-even-Punkt: privater Nutzungsanteil, bis zu dem sich das Fahrtenbuch lohnt
 - Eingabeformular mit Prüfung der Angaben
@@ -16,25 +20,25 @@ Digitales Entscheidungstool zur Dienstwagenbesteuerung. TaxDrive vergleicht die 
 
 ## Geplant
 
-- Fahrten zwischen Wohnung und erster Tätigkeitsstätte
-- Elektro- und Hybridfahrzeuge
 - Ergebnisbericht zum Drucken
 
 ## Rechenmodell
 
 | Größe | Formel |
 |---|---|
-| Nutzungswert nach 1-%-Regelung | `NP = 12 × 0,01 × L` |
-| Nutzungswert nach Fahrtenbuch | `NF = K × p` |
+| Nutzungswert nach 1-%-Regelung | `NP = min(12 × (0,01 + 0,0003 × e) × L, K)` |
+| Nutzungswert nach Fahrtenbuch | `NF = K × (p + w)` |
 | Belastung nach 1-%-Regelung | `BP = t × NP` |
 | Belastung nach Fahrtenbuch | `BF = t × NF + A` |
-| Break-even-Anteil | `p* = (t × NP − A) / (t × K)` |
+| Break-even-Anteil | `p* = (t × NP − A) / (t × K) − w` |
 
-`L`: Bruttolistenpreis, auf volle 100 € abgerundet · `K`: jährliche Gesamtkosten · `p`: privater Nutzungsanteil · `t`: Grenzsteuersatz · `A`: zusätzliche Kosten des Fahrtenbuchs
+`L`: angesetzter Bruttolistenpreis, bei Elektro und Hybrid anteilig, auf volle 100 € abgerundet · `K`: angesetzte jährliche Gesamtkosten · `e`: einfache Entfernung zur Arbeit in km · `p`: privater Nutzungsanteil ohne Arbeitsweg · `w`: Anteil des Arbeitswegs · `t`: Grenzsteuersatz · `A`: zusätzliche Kosten des Fahrtenbuchs
+
+Die steuerlichen Regeln, Annahmen und Quellen stehen in [docs/steuerregeln.md](docs/steuerregeln.md).
 
 ## Grenzen des Modells
 
-Das Modell gilt derzeit für Verbrenner bei ganzjähriger Überlassung und ohne Arbeitsweg. Kostendeckelung, Zuzahlungen, Sozialabgaben und Umsatzsteuer sind nicht berücksichtigt. Die Ergebnisse sind Schätzungen und ersetzen keine Steuerberatung.
+Das Modell gilt für die ganzjährige Überlassung an Arbeitnehmer ab 2025. Zuzahlungen, Familienheimfahrten, die Einzelbewertung des Arbeitswegs, Sozialabgaben und Umsatzsteuer sind nicht berücksichtigt. Die Ergebnisse sind Schätzungen und ersetzen keine Steuerberatung.
 
 ## Entwicklung
 

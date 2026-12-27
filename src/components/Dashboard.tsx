@@ -33,9 +33,10 @@ export function Dashboard({ input, result }: Props) {
         <p className="mt-2">{breakEvenText(result.breakEven)}</p>
       </div>
 
-      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Figure label="Privatanteil" value={percent.format(result.privateShare)} />
-        <Figure label="Gesamtkosten Fahrzeug" value={euro.format(input.totalVehicleCosts)} />
+        <Figure label="Anteil Arbeitsweg" value={percent.format(result.commuteShare)} />
+        <Figure label="Angesetzte Fahrzeugkosten" value={euro.format(result.assessedCosts)} />
         <Figure label="Steuerersparnis Fahrtenbuch" value={euro.format(result.taxSaving)} />
       </dl>
 
@@ -67,6 +68,22 @@ export function Dashboard({ input, result }: Props) {
           </tr>
         </tfoot>
       </table>
+
+      {(input.vehicleType !== "combustion" || result.isCapped) && (
+        <ul className="list-disc space-y-1 pl-5 text-sm text-slate-600">
+          {input.vehicleType !== "combustion" && (
+            <li>
+              Listenpreis und Abschreibung oder Leasing sind nur anteilig angesetzt, laufende Kosten
+              in voller Höhe.
+            </li>
+          )}
+          {result.isCapped && (
+            <li>
+              Kostendeckelung: Der pauschale Wert ist auf die angesetzten Fahrzeugkosten begrenzt.
+            </li>
+          )}
+        </ul>
+      )}
     </div>
   );
 }

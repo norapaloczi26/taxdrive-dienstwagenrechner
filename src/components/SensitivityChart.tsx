@@ -9,7 +9,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { analyseSensitivity, type Case, type Factor } from "../domain/sensitivity";
+import { analyseSensitivity, type Case, type Crossing, type Factor } from "../domain/sensitivity";
 import type { TaxRules } from "../domain/taxRules";
 import { decimal, euro, percent } from "../format";
 
@@ -34,7 +34,14 @@ const LINE_LABEL = {
   strokeWidth: 5,
   style: { paintOrder: "stroke" },
 } as const;
-const TABLE_STEP = 5;
+
+function describeCrossing({ x, cheaperBelow }: Crossing, format: (x: number) => string): string {
+  const [below, above] =
+    cheaperBelow === "logbook"
+      ? ["das Fahrtenbuch", "die 1-%-Regelung"]
+      : ["die 1-%-Regelung", "das Fahrtenbuch"];
+  return `Break-even bei ${format(x)}: Darunter ist ${below} günstiger, darüber ${above}.`;
+}
 
 interface Props {
   base: Case;
@@ -43,9 +50,10 @@ interface Props {
 
 export function SensitivityChart({ base, rules }: Props) {
   const [factor, setFactor] = useState<Factor>("privateShare");
-  const { points, current, crossing } = analyseSensitivity(base, factor, rules);
+  const { points, current, crossings } = analyseSensitivity(base, factor, rules);
   const { label, format } = FACTORS[factor];
   const end = points[points.length - 1]!.x;
+  const step = Math.max(1, Math.floor(points.length / 10));
 
   // Labels sit on the side of the line that has more room.
   const side = (x: number) => (x > end / 2 ? "Right" : "Left");
@@ -56,7 +64,8 @@ export function SensitivityChart({ base, rules }: Props) {
         Sensitivitätsanalyse
       </h2>
       <p className="mt-1 text-sm text-slate-600">
-        Steuer und Dokumentationskosten pro Jahr, wenn sich nur ein Faktor ändert.
+        Steuer und Dokumentationskosten pro Jahr, wenn sich nur ein Faktor ändert. Der
+        Privatanteil enthält den Arbeitsweg nicht.
       </p>
 
       <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Faktor auswählen">
@@ -107,19 +116,21 @@ export function SensitivityChart({ base, rules }: Props) {
                 labelFormatter={(x) => `${label}: ${format(Number(x))}`}
                 formatter={(value) => euro.format(Number(value))}
               />
-              {crossing !== null && (
+              {crossings.map(({ x }, index) => (
                 <ReferenceLine
-                  x={crossing}
+                  key={x}
+                  x={x}
                   stroke={INK}
                   strokeWidth={1.5}
                   strokeDasharray="6 4"
                   label={{
-                    value: `Break-even: ${format(crossing)}`,
-                    position: `insideTop${side(crossing)}`,
+                    value: `Break-even: ${format(x)}`,
+                    position: `insideTop${side(x)}`,
+                    dy: index * 18,
                     ...LINE_LABEL,
                   }}
                 />
-              )}
+              ))}
               <ReferenceLine
                 x={current}
                 stroke={INK}
@@ -146,9 +157,9 @@ export function SensitivityChart({ base, rules }: Props) {
           </ResponsiveContainer>
         </div>
         <p className="mt-2 text-sm">
-          {crossing === null
+          {crossings.length === 0
             ? "Im betrachteten Bereich gibt es keinen Break-even-Punkt."
-            : `Break-even bei ${format(crossing)}: Darunter ist das Fahrtenbuch günstiger, darüber die 1-%-Regelung.`}
+            : crossings.map((crossing) => describeCrossing(crossing, format)).join(" ")}
         </p>
         <details className="mt-3 text-sm">
           <summary className="cursor-pointer text-emerald-800">Werte als Tabelle</summary>
@@ -163,7 +174,7 @@ export function SensitivityChart({ base, rules }: Props) {
             </thead>
             <tbody>
               {points
-                .filter((_, index) => index % TABLE_STEP === 0)
+                .filter((_, index) => index % step === 0 || index === points.length - 1)
                 .map((point) => (
                   <tr key={point.x} className="border-b border-slate-100">
                     <th scope="row" className="p-1 text-left font-normal">{format(point.x)}</th>
