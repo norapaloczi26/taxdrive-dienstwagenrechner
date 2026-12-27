@@ -11,10 +11,11 @@ Digitales Entscheidungstool zur Dienstwagenbesteuerung. TaxDrive vergleicht die 
 - Break-even-Punkt: privater Nutzungsanteil, bis zu dem sich das Fahrtenbuch lohnt
 - Eingabeformular mit Prüfung der Angaben
 - Dashboard mit sofort aktualisiertem Vergleich und Empfehlung
+- Interaktive Sensitivitätsanalyse für Privatanteil, Fahrzeugkosten und Zeitaufwand
+- Szenarienvergleich: 1-%-Regelung, manuelles und digitales Fahrtenbuch
 
 ## Geplant
 
-- Sensitivitätsanalyse und Szenarienvergleich mit Diagrammen
 - Fahrten zwischen Wohnung und erster Tätigkeitsstätte
 - Elektro- und Hybridfahrzeuge
 - Ergebnisbericht zum Drucken
@@ -46,4 +47,4 @@ npm test
 npm run build
 ```
 
-Technik: TypeScript, React, Vite, Tailwind CSS, Vitest. Die Steuerparameter liegen getrennt von der Rechenlogik in `src/domain/taxRules.ts`.
+Technik: TypeScript, React, Vite, Tailwind CSS, Recharts, Vitest. Die Steuerparameter liegen getrennt von der Rechenlogik in `src/domain/taxRules.ts`.

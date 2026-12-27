@@ -31,6 +31,7 @@ describe("readForm", () => {
         marginalTaxRate: 0.35,
         logbookCosts: 1_100,
       },
+      effort: { minutesPerWeek: 30, hourlyValue: 40, softwarePerMonth: 5 },
     });
   });
 

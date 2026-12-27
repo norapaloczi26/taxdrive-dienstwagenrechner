@@ -1,4 +1,5 @@
-import { annualLogbookCosts, type ComparisonInput } from "../domain/comparison";
+import { annualLogbookCosts } from "../domain/comparison";
+import type { Case } from "../domain/sensitivity";
 import { parseGermanNumber } from "./parseNumber";
 
 export const FIELDS = {
@@ -26,7 +27,7 @@ export const EXAMPLE_VALUES = Object.fromEntries(
   FIELD_NAMES.map((name) => [name, FIELDS[name].example]),
 ) as FormValues;
 
-export type FormResult = { input: ComparisonInput } | { errors: FormErrors };
+export type FormResult = Case | { errors: FormErrors };
 
 /** Turns the raw form text into calculation input, or reports one error per invalid field. */
 export function readForm(values: FormValues): FormResult {
@@ -67,6 +68,11 @@ export function readForm(values: FormValues): FormResult {
         numbers.hourlyValue,
         numbers.softwarePerMonth,
       ),
+    },
+    effort: {
+      minutesPerWeek: numbers.minutesPerWeek,
+      hourlyValue: numbers.hourlyValue,
+      softwarePerMonth: numbers.softwarePerMonth,
     },
   };
 }

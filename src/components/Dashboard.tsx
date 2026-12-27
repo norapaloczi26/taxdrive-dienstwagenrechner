@@ -1,11 +1,5 @@
 import type { BreakEven, ComparisonInput, ComparisonResult } from "../domain/comparison";
-
-const euro = new Intl.NumberFormat("de-DE", {
-  style: "currency",
-  currency: "EUR",
-  maximumFractionDigits: 0,
-});
-const percent = new Intl.NumberFormat("de-DE", { style: "percent", maximumFractionDigits: 1 });
+import { euro, percent } from "../format";
 
 function recommendation(netAdvantage: number): string {
   // Differences below half a euro would be displayed as 0 €.

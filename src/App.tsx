@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Dashboard } from "./components/Dashboard";
 import { InputForm } from "./components/InputForm";
+import { ScenarioTable } from "./components/ScenarioTable";
+import { SensitivityChart } from "./components/SensitivityChart";
 import { compareMethods } from "./domain/comparison";
 import { COMBUSTION_RULES } from "./domain/taxRules";
 import { EXAMPLE_VALUES, readForm } from "./form/fields";
@@ -32,12 +34,16 @@ export function App() {
             errors={"errors" in form ? form.errors : {}}
             onChange={(name, value) => setValues((current) => ({ ...current, [name]: value }))}
           />
-          <section aria-label="Ergebnis">
+          <section aria-label="Ergebnis" className="min-w-0">
             {"input" in form ? (
-              <Dashboard
-                input={form.input}
-                result={compareMethods(form.input, COMBUSTION_RULES)}
-              />
+              <div className="space-y-8">
+                <Dashboard
+                  input={form.input}
+                  result={compareMethods(form.input, COMBUSTION_RULES)}
+                />
+                <SensitivityChart base={form} rules={COMBUSTION_RULES} />
+                <ScenarioTable base={form} rules={COMBUSTION_RULES} />
+              </div>
             ) : (
               <p role="status" className="rounded-lg border border-red-300 bg-red-50 p-4">
                 Bitte die markierten Eingaben korrigieren, um das Ergebnis zu sehen.
