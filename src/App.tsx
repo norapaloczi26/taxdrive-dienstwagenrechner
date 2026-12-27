@@ -1,63 +1,55 @@
-import { annualLogbookCosts, compareMethods } from "./domain/comparison";
+import { useState } from "react";
+import { Dashboard } from "./components/Dashboard";
+import { InputForm } from "./components/InputForm";
+import { compareMethods } from "./domain/comparison";
 import { COMBUSTION_RULES } from "./domain/taxRules";
-
-const euro = new Intl.NumberFormat("de-DE", {
-  style: "currency",
-  currency: "EUR",
-  maximumFractionDigits: 0,
-});
-
-// Fixed example values until the input form is implemented.
-const logbookCosts = annualLogbookCosts(30, 40, 5);
-const result = compareMethods(
-  {
-    grossListPrice: 50_000,
-    totalVehicleCosts: 11_000,
-    totalKilometers: 20_000,
-    privateKilometers: 4_000,
-    marginalTaxRate: 0.35,
-    logbookCosts,
-  },
-  COMBUSTION_RULES,
-);
-
-const rows = [
-  ["Geldwerter Vorteil pro Jahr", result.flatRateBenefit, result.logbookBenefit],
-  ["Geschätzte Einkommensteuer", result.flatRateTax, result.logbookTax],
-  ["Dokumentationskosten", 0, logbookCosts],
-  ["Gesamtbelastung", result.flatRateTax, result.logbookTax + logbookCosts],
-] as const;
+import { EXAMPLE_VALUES, readForm } from "./form/fields";
 
 export function App() {
+  const [values, setValues] = useState(EXAMPLE_VALUES);
+  const form = readForm(values);
+
   return (
-    <main className="mx-auto max-w-3xl p-6 text-slate-800">
-      <h1 className="text-3xl font-bold text-emerald-800">TaxDrive</h1>
-      <p className="mt-1 text-lg">Dienstwagenrechner</p>
-      <h2 className="mt-8 text-xl font-semibold">Beispielrechnung</h2>
-      <table className="mt-3 w-full text-left">
-        <thead className="bg-emerald-800 text-white">
-          <tr>
-            <th className="p-2">Position</th>
-            <th className="p-2 text-right">1-%-Regelung</th>
-            <th className="p-2 text-right">Fahrtenbuch</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map(([label, flatRate, logbook]) => (
-            <tr key={label} className="border-b border-slate-200">
-              <th className="p-2 font-normal">{label}</th>
-              <td className="p-2 text-right">{euro.format(flatRate)}</td>
-              <td className="p-2 text-right">{euro.format(logbook)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="mt-4 rounded bg-emerald-50 p-3 font-semibold text-emerald-900">
-        Wirtschaftlicher Vorteil des Fahrtenbuchs: {euro.format(result.netAdvantage)} pro Jahr
-      </p>
-      <p className="mt-4 text-sm text-slate-600">
-        Vereinfachtes Modell. Die Schätzung ersetzt keine Steuerberatung.
-      </p>
-    </main>
+    <div className="min-h-screen bg-slate-50 text-slate-800">
+      <main className="mx-auto max-w-6xl p-6">
+        <header className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 className="text-3xl font-bold text-emerald-800">TaxDrive</h1>
+            <p className="mt-1 text-lg">Dienstwagenrechner: 1-%-Regelung oder Fahrtenbuch?</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setValues(EXAMPLE_VALUES)}
+            className="rounded border border-emerald-800 px-3 py-2 text-emerald-800 hover:bg-emerald-50"
+          >
+            Beispielwerte laden
+          </button>
+        </header>
+
+        <div className="mt-6 grid gap-8 lg:grid-cols-[22rem_1fr]">
+          <InputForm
+            values={values}
+            errors={"errors" in form ? form.errors : {}}
+            onChange={(name, value) => setValues((current) => ({ ...current, [name]: value }))}
+          />
+          <section aria-label="Ergebnis">
+            {"input" in form ? (
+              <Dashboard
+                input={form.input}
+                result={compareMethods(form.input, COMBUSTION_RULES)}
+              />
+            ) : (
+              <p role="status" className="rounded-lg border border-red-300 bg-red-50 p-4">
+                Bitte die markierten Eingaben korrigieren, um das Ergebnis zu sehen.
+              </p>
+            )}
+            <p className="mt-6 text-sm text-slate-600">
+              Vereinfachtes Modell für Verbrenner bei ganzjähriger Überlassung an Arbeitnehmer, ohne
+              Arbeitsweg. Die Schätzung ersetzt keine Steuerberatung.
+            </p>
+          </section>
+        </div>
+      </main>
+    </div>
   );
 }

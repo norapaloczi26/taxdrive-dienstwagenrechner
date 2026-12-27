@@ -9,11 +9,11 @@ Digitales Entscheidungstool zur Dienstwagenbesteuerung. TaxDrive vergleicht die 
 - Berechnung des geldwerten Vorteils nach beiden Methoden
 - Dokumentationskosten einschließlich Opportunitätskosten der Arbeitszeit
 - Break-even-Punkt: privater Nutzungsanteil, bis zu dem sich das Fahrtenbuch lohnt
-- Startseite mit einer festen Beispielrechnung
+- Eingabeformular mit Prüfung der Angaben
+- Dashboard mit sofort aktualisiertem Vergleich und Empfehlung
 
 ## Geplant
 
-- Eingabeformular und Dashboard
 - Sensitivitätsanalyse und Szenarienvergleich mit Diagrammen
 - Fahrten zwischen Wohnung und erster Tätigkeitsstätte
 - Elektro- und Hybridfahrzeuge
