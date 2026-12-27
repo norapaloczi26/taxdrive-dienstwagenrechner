@@ -59,7 +59,7 @@ export function SensitivityChart({ base, rules }: Props) {
   const side = (x: number) => (x > end / 2 ? "Right" : "Left");
 
   return (
-    <section aria-labelledby="sensitivity-title">
+    <section aria-labelledby="sensitivity-title" className="break-inside-avoid">
       <h2 id="sensitivity-title" className="text-xl font-semibold">
         Sensitivitätsanalyse
       </h2>
@@ -68,7 +68,7 @@ export function SensitivityChart({ base, rules }: Props) {
         Privatanteil enthält den Arbeitsweg nicht.
       </p>
 
-      <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Faktor auswählen">
+      <div className="mt-3 flex flex-wrap gap-2 print:hidden" role="group" aria-label="Faktor auswählen">
         {(Object.keys(FACTORS) as Factor[]).map((name) => (
           <button
             key={name}
@@ -91,7 +91,7 @@ export function SensitivityChart({ base, rules }: Props) {
             </li>
           ))}
         </ul>
-        <div className="mt-2 h-80">
+        <div className="mt-2 h-[320px]">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={points} margin={{ top: 8, right: 24, bottom: 20, left: 8 }}>
               <CartesianGrid stroke="#e2e8f0" vertical={false} />
@@ -161,7 +161,7 @@ export function SensitivityChart({ base, rules }: Props) {
             ? "Im betrachteten Bereich gibt es keinen Break-even-Punkt."
             : crossings.map((crossing) => describeCrossing(crossing, format)).join(" ")}
         </p>
-        <details className="mt-3 text-sm">
+        <details className="mt-3 text-sm print:hidden">
           <summary className="cursor-pointer text-emerald-800">Werte als Tabelle</summary>
           <table className="mt-2 w-full text-right tabular-nums">
             <thead>

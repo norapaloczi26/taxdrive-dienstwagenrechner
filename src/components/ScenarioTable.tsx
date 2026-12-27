@@ -58,12 +58,13 @@ export function ScenarioTable({ base, rules }: Props) {
   ] as const;
 
   return (
-    <section aria-labelledby="scenario-title">
+    <section aria-labelledby="scenario-title" className="break-inside-avoid">
       <h2 id="scenario-title" className="text-xl font-semibold">
         Szenarienvergleich
       </h2>
       <p className="mt-1 text-sm text-slate-600">
-        Annahmen für beide Fahrtenbücher anpassbar. Alle übrigen Werte stammen aus dem Formular.
+        <span className="print:hidden">Annahmen für beide Fahrtenbücher anpassbar. </span>
+        Alle übrigen Werte stammen aus den Angaben zum Fahrzeug.
       </p>
       <div className="mt-3 overflow-x-auto">
         <table className="w-full bg-white text-left tabular-nums">
@@ -98,7 +99,7 @@ export function ScenarioTable({ base, rules }: Props) {
                             [logbook.key]: { ...all[logbook.key], [field]: next },
                           }));
                         }}
-                        className="w-20 rounded border border-slate-400 px-2 py-1 text-right aria-invalid:border-red-600 aria-invalid:bg-red-50"
+                        className="w-20 rounded border border-slate-400 px-2 py-1 text-right print:border-0 print:p-0 aria-invalid:border-red-600 aria-invalid:bg-red-50"
                       />
                     </td>
                   );

@@ -15,8 +15,8 @@ export function App() {
   }, [showCalculator]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-800">
-      <header className="border-b border-slate-200 bg-white">
+    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-800 print:bg-white">
+      <header className="print:hidden border-b border-slate-200 bg-white">
         <nav
           aria-label="Hauptnavigation"
           className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3"
@@ -36,7 +36,7 @@ export function App() {
       <div className="grow">
         {showCalculator ? <Calculator values={values} setValues={setValues} /> : <Landing />}
       </div>
-      <footer className="border-t border-slate-200 bg-white">
+      <footer className="print:hidden border-t border-slate-200 bg-white">
         <p className="mx-auto max-w-6xl px-6 py-5 text-sm text-slate-600">
           TaxDrive ist ein Prototyp aus einer Projektarbeit. Die Ergebnisse sind Schätzungen und
           ersetzen keine Steuerberatung.

@@ -1,1 +1,24 @@
 @import "tailwindcss";
+
+@media print {
+  @page {
+    size: A4;
+    margin: 15mm;
+  }
+
+  html {
+    font-size: 12px;
+    print-color-adjust: exact;
+  }
+
+  /* The chart is laid out for the screen, so scale its width to the page. */
+  .recharts-responsive-container > div,
+  .recharts-wrapper,
+  .recharts-surface {
+    width: 100% !important;
+  }
+
+  .recharts-responsive-container > div {
+    height: 100% !important;
+  }
+}
